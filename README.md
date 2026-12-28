@@ -2,11 +2,14 @@
 
 對著鏡頭揮揮手，就能畫出星星、觸發音效的互動網頁。這是一個自主學習專案，和 Claude Code 協作完成。
 
+**線上版：<https://br1gitte.github.io/star-effect/>**
+
 ## 怎麼玩
 
-1. 按 **Code → Download ZIP** 下載，並解壓縮。
-2. 用 Chrome 或 Edge 打開 `揮手成星/階段3_揮手成星（完整版）.html`。
-3. 按「開啟鏡頭」，再選「允許」。
+1. 用 Chrome、Edge 或 Safari 打開上面的網址，按「開始玩」。
+2. 按「開啟鏡頭」，再選「允許」。
+
+想離線使用的話，按 **Code → Download ZIP** 下載並解壓縮，再打開 `index.html`。
 
 | 手勢 | 效果 |
 |---|---|
@@ -14,13 +17,13 @@
 | ✋ 張開手掌 | 星星爆開，配上明亮的音效 |
 | ✊ 握拳 | 星星向手心聚攏，配上低音 |
 
-不需要網路。鏡頭畫面只在自己的電腦上處理，不會上傳。沒有鏡頭時，可以按「用滑鼠試玩」。
+鏡頭畫面只在自己的裝置上處理，不會上傳。沒有鏡頭時，可以按「用滑鼠或手指試玩」。
 
 ## 三個階段
 
-- **階段 1**：開啟鏡頭、權限引導
-- **階段 2**：手部追蹤、星星粒子、手勢判斷
-- **階段 3**：加上音效，完成聲光搭配
+- **階段 1**（`stage1.html`）：開啟鏡頭、權限引導
+- **階段 2**（`stage2.html`）：手部追蹤、星星粒子、手勢判斷
+- **階段 3**（`stage3.html`）：加上音效，完成聲光搭配
 
 ## 程式怎麼分工
 
@@ -34,4 +37,4 @@
 
 ## 使用的工具
 
-手部追蹤使用 Google 的 [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 1.5.0（Apache-2.0），授權文件放在 `揮手成星/程式/引擎`。
+手部追蹤使用 Google 的 [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 1.5.0（Apache-2.0），授權文件放在 `程式/引擎`。

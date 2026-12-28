@@ -3,28 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 禁止網頁對外連線：鏡頭畫面只在這台電腦上處理 -->
-<meta http-equiv="Content-Security-Policy" content="connect-src blob: data:">
-<title>揮手成星・階段 3</title>
+<!-- 禁止網頁連到其他網站：鏡頭畫面只在這台電腦上處理 -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
+<title>揮手成星・階段 2</title>
+<link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="程式/樣式.css">
 </head>
-<body data-stage="3">
+<body data-stage="2">
 <i class="deco a"></i><i class="deco b"></i><i class="deco c"></i><i class="deco d"></i><i class="deco e"></i>
+<a class="home" href="index.html">← 首頁</a>
 <h1>- 揮手成星 -</h1>
 <main class="player">
-  <div class="record" id="record"></div>
+  
   <div class="card">
     <div class="view">
-      <canvas id="screen" width="1280" height="720"></canvas>
+      <video id="video" muted playsinline></video>
+      <canvas id="screen"></canvas>
       <p class="hint" id="hint" role="status">保持適當距離、正面入鏡</p>
       <div class="cover" id="cover">
         <div id="guide">
           <h2>按下按鈕，再選「允許」</h2>
-          <p>瀏覽器會詢問能不能使用攝影機，請按「允許」。<br>畫面只在這台電腦上處理，不會上傳。</p>
+          <p>瀏覽器會詢問能不能使用攝影機，請按「允許」。<br>畫面只在你的裝置上處理，不會上傳。</p>
+          <p class="notice" id="inApp" hidden>你正在 App 裡面開啟，可能不能用鏡頭。請改用 Chrome 或 Safari 開啟。</p>
         </div>
         <div class="error" id="error" role="alert" hidden><h2 id="errorTitle"></h2><p id="errorText"></p></div>
         <button class="primary" id="start">開啟鏡頭</button>
-        <button class="link" id="mouse">沒有鏡頭？用滑鼠試玩</button>
+        <button class="link" id="mouse">沒有鏡頭？用滑鼠或手指試玩</button>
       </div>
     </div>
     <div class="bar">
@@ -34,7 +38,7 @@
     </div>
   </div>
 </main>
-<div class="settings"><div id="colors">顏色</div><label>數量 <input type="range" id="amount" min="0.3" max="2" step="0.1" value="1"></label><label>音量 <input type="range" id="volume" min="0" max="1" step="0.05" value="0.6"></label></div>
+<div class="settings"><div id="colors">顏色</div><label>數量 <input type="range" id="amount" min="0.3" max="2" step="0.1" value="1"></label></div>
 <script src="程式/1_手部追蹤.js"></script>
 <script src="程式/2_手勢判斷.js"></script>
 <script src="程式/3_星星粒子.js"></script>

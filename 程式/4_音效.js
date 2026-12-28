@@ -28,6 +28,7 @@ class SoundBox {
     limiter.ratio.value = 12;
     this.master.connect(limiter).connect(this.audio.destination);
     this.setVolume(this.volume);
+    this.audio.resume(); // iPhone 需要這一行才會出聲
   }
 
   setVolume(v) {

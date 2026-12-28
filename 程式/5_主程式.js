@@ -6,12 +6,18 @@
    ============================================================ */
 
 const STAGE = Number(document.body.dataset.stage);
-const W = 1280, H = 720;
+
+// 手機直拿時改用直的畫面，其他情況用橫的
+const portrait = matchMedia("(orientation: portrait) and (max-width: 900px)");
+const W = portrait.matches ? 720 : 1280;
+const H = portrait.matches ? 960 : 720;
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("screen");
+canvas.width = W;
+canvas.height = H;
 const ctx = canvas.getContext("2d");
-const video = document.createElement("video");
+const video = $("video");
 video.muted = true;
 video.playsInline = true;
 
@@ -52,7 +58,9 @@ async function startCamera() {
     await video.play();
     if (STAGE >= 2) {
       $("start").textContent = "載入手部辨識…";
-      await HandTracker.load();
+      await HandTracker.load((percent) => {
+        $("start").textContent = percent < 100 ? `載入手部辨識 ${percent}%` : "快好了…";
+      });
     }
     enter("camera");
   } catch (err) {
@@ -65,6 +73,7 @@ async function startCamera() {
 }
 
 function startMouse() {
+  if ($("start").disabled) return;
   if (STAGE >= 3) sound.start();
   enter("mouse");
 }
@@ -75,7 +84,7 @@ function enter(mode) {
   $("cover").hidden = true;
   $("toggle").classList.add("on");
   $("toggle").setAttribute("aria-label", "停止");
-  setHint(mode === "mouse" ? "移動＝畫星星　按住＝聚攏　放開＝爆開" : DEFAULT_HINT);
+  setHint(mode === "mouse" ? MOUSE_HINT : DEFAULT_HINT);
 }
 
 function stop() {
@@ -102,7 +111,7 @@ const ERROR_TEXT = {
   NotAllowedError: ["鏡頭還沒有被允許", "請點網址列旁邊的鏡頭或鎖頭圖示，把「攝影機」改成「允許」，再按一次「開啟鏡頭」。"],
   NotFoundError: ["找不到鏡頭", "請確認鏡頭已經接上，或筆電的鏡頭開關有打開，再試一次。"],
   NotReadableError: ["鏡頭正在被其他程式使用", "請先關閉 Teams、Zoom、相機等程式，再按一次「開啟鏡頭」。"],
-  NotSupportedError: ["這個瀏覽器不能開啟鏡頭", "請改用 Chrome 或 Edge 開啟這個網頁。"],
+  NotSupportedError: ["這個瀏覽器不能開啟鏡頭", "請改用 Chrome、Edge 或 Safari 開啟這個網頁。"],
 };
 
 function showError(err) {
@@ -121,6 +130,9 @@ function hideError() {
 /* ---------- 畫面上方的提示 ---------- */
 
 const DEFAULT_HINT = "保持適當距離、正面入鏡";
+const MOUSE_HINT = matchMedia("(pointer: coarse)").matches
+  ? "滑動＝畫星星　放開＝爆開"
+  : "移動＝畫星星　按住＝聚攏　放開＝爆開";
 let hintWant = DEFAULT_HINT, hintSince = 0;
 
 function setHint(text) {
@@ -280,6 +292,10 @@ canvas.addEventListener("pointerdown", (e) => {
   if (state.mode !== "mouse") return;
   canvas.setPointerCapture(e.pointerId);
   state.tip = state.palm = mousePoint(e);
+  if (e.pointerType === "touch") {
+    filter.current = "point"; // 觸控螢幕：手指滑動就是畫星星
+    return;
+  }
   filter.current = "fist";
   onGesture("fist", performance.now());
 });
@@ -422,5 +438,15 @@ document.addEventListener("keydown", (e) => {
     $("save").click();
   }
 });
+
+/* ---------- 手機：轉方向、在其他 App 裡開啟 ---------- */
+
+// 還沒開始時轉方向，就重新整理成適合的畫面
+portrait.addEventListener("change", () => {
+  if (state.mode === "off" && !$("start").disabled) location.reload();
+});
+
+// LINE、Instagram、Facebook 內建的瀏覽器常常不能開鏡頭
+if (/Line\/|Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent)) $("inApp").hidden = false;
 
 requestAnimationFrame(loop);

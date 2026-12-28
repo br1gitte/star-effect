@@ -3,24 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 禁止網頁對外連線：鏡頭畫面只在這台電腦上處理 -->
-<meta http-equiv="Content-Security-Policy" content="connect-src blob: data:">
+<!-- 禁止網頁連到其他網站：鏡頭畫面只在這台電腦上處理 -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
 <title>揮手成星・階段 1</title>
+<link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="程式/樣式.css">
 </head>
 <body data-stage="1">
 <i class="deco a"></i><i class="deco b"></i><i class="deco c"></i><i class="deco d"></i><i class="deco e"></i>
+<a class="home" href="index.html">← 首頁</a>
 <h1>- 揮手成星 -</h1>
 <main class="player">
   
   <div class="card">
     <div class="view">
-      <canvas id="screen" width="1280" height="720"></canvas>
+      <video id="video" muted playsinline></video>
+      <canvas id="screen"></canvas>
       <p class="hint" id="hint" role="status">保持適當距離、正面入鏡</p>
       <div class="cover" id="cover">
         <div id="guide">
           <h2>按下按鈕，再選「允許」</h2>
-          <p>瀏覽器會詢問能不能使用攝影機，請按「允許」。<br>畫面只在這台電腦上處理，不會上傳。</p>
+          <p>瀏覽器會詢問能不能使用攝影機，請按「允許」。<br>畫面只在你的裝置上處理，不會上傳。</p>
+          <p class="notice" id="inApp" hidden>你正在 App 裡面開啟，可能不能用鏡頭。請改用 Chrome 或 Safari 開啟。</p>
         </div>
         <div class="error" id="error" role="alert" hidden><h2 id="errorTitle"></h2><p id="errorText"></p></div>
         <button class="primary" id="start">開啟鏡頭</button>

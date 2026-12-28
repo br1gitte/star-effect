@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="對著鏡頭揮揮手，畫出星星、觸發音效的互動網頁。">
+<meta property="og:title" content="揮手成星">
+<meta property="og:description" content="對著鏡頭揮揮手，畫出星星、觸發音效的互動網頁。">
+<title>揮手成星</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="程式/樣式.css">
+</head>
+<body class="landing">
+<i class="deco a"></i><i class="deco b"></i><i class="deco c"></i><i class="deco d"></i><i class="deco e"></i>
+
+<main class="hero">
+  <div class="player" aria-hidden="true">
+    <div class="record"></div>
+    <div class="card">
+      <div class="view"><canvas id="demo" width="800" height="600"></canvas></div>
+      <div class="track"></div>
+      <a class="toggle" href="stage3.html" tabindex="-1"></a>
+    </div>
+  </div>
+  <div class="text">
+    <h1>- 揮手成星 -</h1>
+    <p>打開鏡頭，伸出食指，<br>就能在空中畫出會發聲的星星。</p>
+    <a class="primary" href="stage3.html">開始玩</a>
+    <small>鏡頭畫面只在你的裝置上處理，不會上傳。<br>第一次要下載約 29 MB，建議連上 Wi-Fi。</small>
+    <p class="notice" id="inApp" hidden>你正在 App 裡面開啟，可能不能用鏡頭。請改用 Chrome 或 Safari 開啟。</p>
+  </div>
+</main>
+
+<ul class="how">
+  <li>☝️ 食指：畫出星星</li>
+  <li>✋ 張開手掌：星星爆開</li>
+  <li>✊ 握拳：星星聚攏</li>
+</ul>
+
+<nav class="steps" aria-label="製作歷程">
+  製作歷程
+  <a href="stage1.html">階段 1　開啟鏡頭</a>
+  <a href="stage2.html">階段 2　星星與手勢</a>
+</nav>
+
+<script src="程式/3_星星粒子.js"></script>
+<script>
+  // 首頁的示範動畫：沿著曲線畫星星，每畫完一圈爆開一次
+  const canvas = document.getElementById("demo");
+  const ctx = canvas.getContext("2d");
+  const field = new StarField(800, 600);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const path = (t) => ({ x: 400 + 270 * Math.sin(t), y: 300 + 170 * Math.sin(t * 2) });
+  let t = 0, last = 0;
+
+  function step(dt) {
+    const from = path(t);
+    t += dt * 1.5;
+    const to = path(t);
+    field.sprinkle(to.x, to.y, from.x, from.y);
+    if (t > Math.PI * 2) {
+      t -= Math.PI * 2;
+      field.burst(to.x, to.y);
+    }
+    field.update(dt, null);
+  }
+  function draw() {
+    ctx.clearRect(0, 0, 800, 600);
+    field.render(ctx);
+  }
+  function loop(now) {
+    step(Math.min(0.04, (now - last) / 1000));
+    last = now;
+    draw();
+    requestAnimationFrame(loop);
+  }
+  if (still) {
+    for (let i = 0; i < 60; i++) step(0.02);
+    draw();
+  } else requestAnimationFrame(loop);
+
+  if (/Line\/|Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent)) document.getElementById("inApp").hidden = false;
+</script>
+</body>
+</html>

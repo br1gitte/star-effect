@@ -8,15 +8,20 @@ const HandTracker = {
   landmarker: null,
   loading: null,
 
-  // 載入引擎（只會載入一次）
-  load() {
-    if (!this.loading) this.loading = this._load();
+  // 載入引擎（只會載入一次；失敗的話下次可以重試）
+  // onProgress 會收到 0～100 的進度
+  load(onProgress = () => {}) {
+    if (!this.loading) {
+      this.loading = this._load(onProgress).catch((err) => {
+        this.loading = null;
+        throw err;
+      });
+    }
     return this.loading;
   },
 
-  async _load() {
-    const files = ["mediapipe.js", "data-loader.js", "data-wasm.js", "data-model.js"];
-    await Promise.all(files.map((f) => addScript("程式/引擎/" + f)));
+  async _load(onProgress) {
+    await loadEngine(onProgress);
 
     const data = window.ENGINE_DATA;
     const fileset = {
@@ -56,6 +61,44 @@ const HandTracker = {
     };
   },
 };
+
+// 引擎的檔案和大小（位元組），用來計算載入進度
+const ENGINE_FILES = {
+  "mediapipe.js": 168413,
+  "data-loader.js": 460367,
+  "data-wasm.js": 18391957,
+  "data-model.js": 10425530,
+};
+
+async function loadEngine(onProgress) {
+  const names = Object.keys(ENGINE_FILES);
+
+  // 直接點兩下開啟檔案時，檔案就在電腦裡，不需要進度
+  if (location.protocol === "file:") {
+    await Promise.all(names.map((n) => addScript("程式/引擎/" + n)));
+    return;
+  }
+
+  // 線上版：一邊下載一邊回報進度
+  const total = Object.values(ENGINE_FILES).reduce((a, b) => a + b);
+  let done = 0;
+  await Promise.all(names.map(async (name) => {
+    const res = await fetch("程式/引擎/" + name);
+    if (!res.ok) throw new Error("下載失敗：" + name);
+    const reader = res.body.getReader();
+    const parts = [];
+    for (;;) {
+      const { done: finished, value } = await reader.read();
+      if (finished) break;
+      parts.push(value);
+      done += value.length;
+      onProgress(Math.min(100, Math.floor((done / total) * 100)));
+    }
+    const url = URL.createObjectURL(new Blob(parts, { type: "text/javascript" }));
+    await addScript(url);
+    URL.revokeObjectURL(url);
+  }));
+}
 
 function addScript(src) {
   return new Promise((resolve, reject) => {

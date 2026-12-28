@@ -83,6 +83,7 @@ h1 {
   overflow: hidden;
   background: #fff;
 }
+#video { position: absolute; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
 .hint {
@@ -100,6 +101,21 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   white-space: nowrap;
   pointer-events: none;
 }
+
+.home {
+  position: fixed;
+  z-index: 2;
+  left: 16px;
+  top: 16px;
+  padding: 6px 16px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+  text-decoration: none;
+}
+.home:hover { background: var(--pink); }
 
 /* 開始畫面 */
 .cover {
@@ -125,6 +141,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .cover > * { position: relative; }
 .cover h2 { margin: 0; font-weight: 400; font-size: 30px; }
 .cover p { margin: 0; max-width: 30em; font-size: 17px; line-height: 1.7; }
+.cover .notice { margin: 10px auto 0; font-weight: 700; color: var(--deep); }
 .cover .error h2 { color: var(--deep); font-weight: 700; }
 .cover .error p { margin-top: 8px; }
 
@@ -214,4 +231,46 @@ input[type="range"] { width: 130px; accent-color: var(--deep); }
   .cover p { font-size: 13px; line-height: 1.5; }
   .record { display: none; }
 }
+@media (orientation: portrait) and (max-width: 900px) {
+  .view { aspect-ratio: 3 / 4; }
+  .home { position: static; align-self: flex-start; }
+  .cover p { font-size: 15px; }
+  .hint { max-width: 96%; padding: 6px 14px; }
+}
 @media (prefers-reduced-motion: reduce) { .record { animation: none; } }
+
+/* ---------- 首頁 ---------- */
+.landing { justify-content: center; gap: 44px; padding: 40px 24px; }
+.hero { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 430px); align-items: center; gap: 140px; }
+.hero .player { width: 100%; }
+.hero .record { right: -20%; top: 2%; height: 84%; }
+.hero .view { aspect-ratio: 4 / 3; background: linear-gradient(135deg, #fff, #f6c3d1 50%, #fff); }
+.hero .track { height: 1px; margin: 18px 4px 14px; background: var(--ink); position: relative; }
+.hero .track::after { content: ""; position: absolute; left: 78%; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.hero .toggle { margin: 0 auto; }
+.hero h1 { display: inline-block; font-size: clamp(38px, 5vw, 58px); white-space: nowrap; }
+.hero p { margin: 22px 0; font-size: 19px; line-height: 1.75; }
+.hero .primary { display: inline-block; text-decoration: none; font-size: 22px; }
+.hero small { display: block; margin-top: 16px; font-size: 15px; line-height: 1.7; }
+.hero .notice { font-weight: 700; color: var(--deep); font-size: 16px; }
+
+.how { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 40px; margin: 0; padding: 0; list-style: none; font-size: 18px; }
+.steps { text-align: center; font-size: 16px; }
+.steps a { display: inline-block; margin: 0 4px; padding: 7px 18px; border: 1px solid var(--ink); border-radius: 99px; background: var(--pink); color: var(--ink); text-decoration: none; }
+.steps a:hover { background: #fff; }
+
+@media (max-width: 900px) {
+  .landing { gap: 32px; padding: 32px 20px 90px; }
+  .hero { grid-template-columns: minmax(0, 460px); gap: 26px; text-align: center; }
+  .hero .text { order: -1; }
+  .hero p { margin: 16px 0; font-size: 17px; }
+  .how { flex-direction: column; align-items: flex-start; font-size: 17px; }
+  .steps a { margin: 6px 4px 0; }
+}
+/* 手機上星星縮小，避免蓋到文字 */
+@media (max-width: 900px) {
+  .deco.a { width: 110px; left: -45px; top: -30px; }
+  .deco.c { width: 110px; right: -45px; top: -30px; }
+  .deco.e { width: 90px; right: -45px; }
+  .deco.b, .deco.d { display: none; }
+}
